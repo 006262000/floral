@@ -1,0 +1,532 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floral Memory Game</title>
+
+    <style>
+        body {
+            background-color: #f8f1e9;
+            color: #51483f;
+            font-family: Georgia, serif;
+            text-align: center;
+            margin: 0;
+            padding: 25px;
+        }
+
+        h1 {
+            color: #8a5265;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #8a5265;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 25px auto;
+            padding: 25px;
+            background-color: #fffaf5;
+            border: 1px solid #e6d5d0;
+            border-radius: 15px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin: 15px;
+            color: #8a5265;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 150px);
+            justify-content: center;
+            gap: 15px;
+            margin: 25px auto;
+        }
+
+        .memory-card {
+            height: 155px;
+            width: 150px;
+            padding: 0;
+            border: 3px solid #d8bdc3;
+            border-radius: 12px;
+            background-color: #ead9d9;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .memory-card:hover {
+            transform: scale(1.03);
+        }
+
+        .memory-card img {
+            display: none;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .memory-card .card-back {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            font-size: 42px;
+            color: #8a5265;
+        }
+
+        .memory-card.flipped img,
+        .memory-card.matched img {
+            display: block;
+        }
+
+        .memory-card.flipped .card-back,
+        .memory-card.matched .card-back {
+            display: none;
+        }
+
+        .memory-card.matched {
+            border-color: #8a9b78;
+        }
+
+        .flower-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .flower-choice {
+            background: #fff;
+            border: 1px solid #d8bdc3;
+            border-radius: 12px;
+            padding: 10px;
+            color: #51483f;
+            font-family: Georgia, serif;
+            cursor: pointer;
+        }
+
+        .flower-choice:hover {
+            background-color: #f5e8e7;
+        }
+
+        .flower-choice img {
+            width: 100%;
+            height: 115px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .flower-choice span {
+            display: block;
+            margin-top: 8px;
+        }
+
+        .bouquet-display {
+            min-height: 120px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .bouquet-display img {
+            width: 90px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid #e6d5d0;
+        }
+
+        button.action-button {
+            background-color: #a66b7d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin: 8px;
+            font-family: Georgia, serif;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button.action-button:hover {
+            background-color: #875366;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .credits {
+            font-size: 13px;
+            line-height: 1.8;
+            margin-top: 30px;
+            color: #766b65;
+        }
+
+        .credits a {
+            color: #8a5265;
+        }
+
+        @media (max-width: 550px) {
+            .memory-grid {
+                grid-template-columns: repeat(3, 95px);
+                gap: 8px;
+            }
+
+            .memory-card {
+                width: 95px;
+                height: 110px;
+            }
+
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <a class="back-link" href="fromscratch.html">
+        ← Back to Main Studio
+    </a>
+
+    <h1>Floral Memory Game</h1>
+    <p>Match the flowers to unlock your own bouquet builder!</p>
+
+    <div class="container" id="game-section">
+        <h2>Flower Matching</h2>
+        <p>Find all three matching pairs of flowers.</p>
+
+        <p>Matches: <span id="match-count">0</span> / 3</p>
+
+        <div class="memory-grid" id="memory-grid"></div>
+
+        <p id="game-message">Choose two cards to find a matching pair.</p>
+    </div>
+
+    <div class="container hidden" id="builder-section">
+        <h2>Build Your Own Bouquet</h2>
+        <p>You did it! Now choose the flowers for your arrangement.</p>
+
+        <p>Flowers selected: <span id="flower-count">0</span> / 12</p>
+
+        <div class="flower-options" id="flower-options"></div>
+
+        <h3>Your Bouquet</h3>
+        <div class="bouquet-display" id="bouquet-display"></div>
+
+        <button class="action-button" onclick="clearBouquet()">
+            Clear Bouquet
+        </button>
+
+        <button class="action-button" id="finish-button"
+                onclick="finishBouquet()" disabled>
+            Finish My Bouquet
+        </button>
+
+        <p id="builder-message">
+            Choose flowers above to create your bouquet.
+        </p>
+    </div>
+
+    <div class="container hidden" id="finished-section">
+        <h2>Your Bouquet!</h2>
+        <p>You created your own floral arrangement. Beautifully done!</p>
+
+        <div class="bouquet-display" id="finished-bouquet"></div>
+
+        <button class="action-button" onclick="playAgain()">
+            Play Again
+        </button>
+    </div>
+
+    <div class="credits">
+        <p><strong>Flower Photograph Credits</strong></p>
+        <p>
+            Rose photo by
+            <a href="https://www.pexels.com/photo/pink-rose-in-close-up-photography-10153551/"
+               target="_blank" rel="noopener">Gutjahr Aleksandr</a>
+            on Pexels.
+        </p>
+        <p>
+            Tulip photo by
+            <a href="https://www.pexels.com/photo/a-close-up-shot-of-a-tulip-flower-7615553/"
+               target="_blank" rel="noopener">Mariya Muschard</a>
+            on Pexels.
+        </p>
+        <p>
+            Daisy photo by
+            <a href="https://www.pexels.com/photo/daisy-flower-108608/"
+               target="_blank" rel="noopener">Calebe Miranda</a>
+            on Pexels.
+        </p>
+        <p>
+            Sunflower photo by
+            <a href="https://www.pexels.com/photo/close-up-shot-of-a-sunflower-13221597/"
+               target="_blank" rel="noopener">Petra Nesti</a>
+            on Pexels.
+        </p>
+        <p>
+            Lily photo by
+            <a href="https://www.pexels.com/photo/elegant-white-lily-flower-in-bloom-36321167/"
+               target="_blank" rel="noopener">Manish Sharma</a>
+            on Pexels.
+        </p>
+    </div>
+
+    <script>
+        const flowers = {
+            rose: {
+                name: "Rose",
+                image: "https://images.pexels.com/photos/10153551/pexels-photo-10153551.jpeg?auto=compress&dpr=1&h=750&w=1260"
+            },
+            tulip: {
+                name: "Tulip",
+                image: "https://images.pexels.com/photos/7615553/pexels-photo-7615553.jpeg?auto=compress&dpr=1&h=750&w=1260"
+            },
+            daisy: {
+                name: "Daisy",
+                image: "https://images.pexels.com/photos/108608/pexels-photo-108608.jpeg?auto=compress&dpr=1&h=750&w=1260"
+            },
+            sunflower: {
+                name: "Sunflower",
+                image: "https://images.pexels.com/photos/13221597/pexels-photo-13221597.jpeg?auto=compress&cs=tinysrgb&w=600"
+            },
+            lily: {
+                name: "Lily",
+                image: "https://images.pexels.com/photos/36321167/pexels-photo-36321167/free-photo-of-elegant-white-lily-flower-in-bloom.jpeg?auto=compress&dpr=1&h=750&w=1260"
+            }
+        };
+
+        let cards = [
+            "rose", "rose",
+            "tulip", "tulip",
+            "daisy", "daisy"
+        ];
+
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+        let matches = 0;
+        let bouquet = [];
+
+        function shuffleCards() {
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+        }
+
+        function createGame() {
+            shuffleCards();
+
+            const grid = document.getElementById("memory-grid");
+            grid.innerHTML = "";
+
+            cards.forEach((flower, index) => {
+                const card = document.createElement("button");
+                card.className = "memory-card";
+                card.type = "button";
+                card.setAttribute("aria-label", "Hidden flower card");
+
+                card.innerHTML = `
+                    <div class="card-back">✿</div>
+                    <img src="${flowers[flower].image}"
+                         alt="${flowers[flower].name}">
+                `;
+
+                card.addEventListener("click", () => flipCard(card, flower));
+
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard(card, flower) {
+            if (
+                lockBoard ||
+                card.classList.contains("flipped") ||
+                card.classList.contains("matched")
+            ) {
+                return;
+            }
+
+            card.classList.add("flipped");
+
+            if (!firstCard) {
+                firstCard = { card, flower };
+                return;
+            }
+
+            secondCard = { card, flower };
+            lockBoard = true;
+
+            if (firstCard.flower === secondCard.flower) {
+                firstCard.card.classList.add("matched");
+                secondCard.card.classList.add("matched");
+
+                matches++;
+                document.getElementById("match-count").textContent = matches;
+                document.getElementById("game-message").textContent =
+                    "You found a matching pair!";
+
+                resetTurn();
+
+                if (matches === 3) {
+                    document.getElementById("game-message").textContent =
+                        "Wonderful! You matched all the flowers.";
+
+                    setTimeout(unlockBuilder, 900);
+                }
+            } else {
+                document.getElementById("game-message").textContent =
+                    "Not a match. Try again!";
+
+                setTimeout(() => {
+                    firstCard.card.classList.remove("flipped");
+                    secondCard.card.classList.remove("flipped");
+                    resetTurn();
+                }, 1000);
+            }
+        }
+
+        function resetTurn() {
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+        }
+
+        function unlockBuilder() {
+            document.getElementById("game-section").classList.add("hidden");
+            document.getElementById("builder-section").classList.remove("hidden");
+            createFlowerChoices();
+        }
+
+        function createFlowerChoices() {
+            const options = document.getElementById("flower-options");
+            options.innerHTML = "";
+
+            Object.keys(flowers).forEach(key => {
+                const flower = flowers[key];
+
+                const button = document.createElement("button");
+                button.className = "flower-choice";
+                button.type = "button";
+
+                button.innerHTML = `
+                    <img src="${flower.image}" alt="${flower.name}">
+                    <span>${flower.name}</span>
+                `;
+
+                button.addEventListener("click", () => addFlower(key));
+                options.appendChild(button);
+            });
+        }
+
+        function addFlower(key) {
+            if (bouquet.length >= 12) {
+                document.getElementById("builder-message").textContent =
+                    "Your bouquet is full! You can add up to 12 flowers.";
+                return;
+            }
+
+            bouquet.push(key);
+            updateBouquet();
+
+            document.getElementById("builder-message").textContent =
+                flowers[key].name + " added to your bouquet!";
+        }
+
+        function updateBouquet() {
+            const display = document.getElementById("bouquet-display");
+            display.innerHTML = "";
+
+            bouquet.forEach(key => {
+                const img = document.createElement("img");
+                img.src = flowers[key].image;
+                img.alt = flowers[key].name;
+                display.appendChild(img);
+            });
+
+            document.getElementById("flower-count").textContent =
+                bouquet.length;
+
+            document.getElementById("finish-button").disabled =
+                bouquet.length === 0;
+        }
+
+        function clearBouquet() {
+            bouquet = [];
+            updateBouquet();
+
+            document.getElementById("builder-message").textContent =
+                "Your bouquet has been cleared. Start again!";
+        }
+
+        function finishBouquet() {
+            if (bouquet.length === 0) {
+                return;
+            }
+
+            const finished = document.getElementById("finished-bouquet");
+            finished.innerHTML = "";
+
+            bouquet.forEach(key => {
+                const img = document.createElement("img");
+                img.src = flowers[key].image;
+                img.alt = flowers[key].name;
+                finished.appendChild(img);
+            });
+
+            document.getElementById("builder-section").classList.add("hidden");
+            document.getElementById("finished-section").classList.remove("hidden");
+        }
+
+        function playAgain() {
+            matches = 0;
+            bouquet = [];
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+
+            document.getElementById("match-count").textContent = "0";
+            document.getElementById("flower-count").textContent = "0";
+            document.getElementById("game-message").textContent =
+                "Choose two cards to find a matching pair.";
+            document.getElementById("builder-message").textContent =
+                "Choose flowers above to create your bouquet.";
+
+            document.getElementById("finished-section").classList.add("hidden");
+            document.getElementById("builder-section").classList.add("hidden");
+            document.getElementById("game-section").classList.remove("hidden");
+
+            createGame();
+        }
+
+        createGame();
+    </script>
+
+</body>
+</html>

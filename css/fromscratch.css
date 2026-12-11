@@ -1,0 +1,98 @@
+body{
+    background-color: #f8f1e9;
+}
+img {
+    width: 900px;
+    height: auto;
+}
+body {
+    color: #4b3b3b;
+    font-family: Georgia, serif;
+}
+
+h1 {
+    color: #7a5260;
+    text-align: center;
+}
+
+h2 {
+    color: #8a6570;
+}
+
+p {
+    line-height: 1.6;
+}
+
+nav {
+    text-align: center;
+    margin: 20px;
+}
+
+nav a {
+    color: #8a5265;
+    text-decoration: none;
+    margin: 10px;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+div {
+    margin: 25px auto;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+h2 {
+    border-bottom: 1px solid #d8bdc3;
+    padding-bottom: 8px;
+}
+/* Center the main page content */
+h1, h2, p, nav, #flower-types, #arranging-techniques, #floral-tutorial {
+    text-align: center;
+}
+#flower-types ol {
+    width: fit-content;
+    margin: 15px auto;
+    padding-left: 25px;
+    text-align: left;
+    line-height: 1.5;
+}
+
+#flower-types li {
+    margin-bottom: 6px;
+}
+
+#arranging-techniques p {
+    line-height: 1.7;
+    margin: 15px auto;
+}
+
+#tableau-visualization {
+    margin-bottom: 60px;
+}
+
+#arranging-techniques {
+    width: 90%;
+    max-width: 900px;
+    margin: 25px auto 40px;
+    text-align: center;
+}
+
+#arranging-techniques p {
+    line-height: 1.6;
+    margin: 15px 0;
+}
+body {
+    background-color: #f8f1e9;
+}
+#flower-types,
+#arranging-techniques,
+#floral-tutorial {
+    background-color: #f0e2df;
+    padding: 20px;
+    border-radius: 12px;
+}
